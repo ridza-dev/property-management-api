@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using PropertyManagementAPI.Interfaces;
 using PropertyManagementAPI.Models;
 
-
 namespace PropertyManagementAPI.Controllers;
 
 [ApiController]
@@ -10,20 +9,16 @@ namespace PropertyManagementAPI.Controllers;
 public class PropertyController : ControllerBase
 {
     private readonly IPropertyService _propertyService;
-    private readonly IPropertyRepository _propertyRepo;
 
-    public PropertyController(
-        IPropertyService propertyService,
-        IPropertyRepository propertyRepo)
+    public PropertyController(IPropertyService propertyService)
     {
         _propertyService = propertyService;
-        _propertyRepo = propertyRepo;
     }
 
     [HttpPost]
-    public IActionResult Create(Property property)
+    public async Task<IActionResult> Create(Property property)
     {
-        _propertyRepo.Add(property);
+        await _propertyService.Add(property);
         return Ok(property);
     }
 
@@ -35,8 +30,9 @@ public class PropertyController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public async Task<IActionResult> GetAll()
     {
-        return Ok(_propertyService.GetAllProperties());
+        var result = await _propertyService.GetAllProperties();
+        return Ok(result);
     }
 }
