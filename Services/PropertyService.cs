@@ -1,39 +1,81 @@
-using System.Collections.Generic;
 using PropertyManagementAPI.Interfaces;
 using PropertyManagementAPI.Models;
-
+using PropertyManagementAPI.DTOs.Responses;
+using PropertyManagementAPI.Data;   // your DbContext namespace
+using Microsoft.EntityFrameworkCore;
 
 namespace PropertyManagementAPI.Services;
 
 public class PropertyService : IPropertyService
 {
     private readonly IPropertyRepository _propertyRepo;
+    private readonly AppDbContext _context;
 
-    public PropertyService(IPropertyRepository propertyRepo)
+    public PropertyService(IPropertyRepository propertyRepo, AppDbContext context)
     {
         _propertyRepo = propertyRepo;
+        _context = context;
     }
 
-    public void AssignTenant(int propertyId, int tenantId)
+    public async Task<Property> Add(Property property)
     {
-        var property = _propertyRepo.GetById(propertyId);
-
-        var tenant = new Tenant($"Tenant {tenantId}") { Id = tenantId };
-
-        property.AssignTenant(tenant);
+        await _propertyRepo.Add(property);
+        return property;
     }
 
-    public List<object> GetAllProperties()
+    public async Task<List<PropertyResponseDto>> GetAllProperties()
     {
-        return _propertyRepo.GetAll()
-            .Select(p => new
+        return await _context.Properties
+            .Include(p => p.Owner)
+            .Include(p => p.Tenant)
+            .Select(p => new PropertyResponseDto
             {
-                p.Id,
-                p.Address,
-                p.OwnerId,
-                Tenant = p.Tenant?.Name
+                Id = p.Id,
+                Name = p.Name,
+                Address = p.Address,
+                OwnerId = p.OwnerId,
+                OwnerName = p.Owner.Name,
+                TenantId = p.TenantId,
+                TenantName = p.Tenant != null ? p.Tenant.Name : null
             })
-            .Cast<object>()
-            .ToList();
+            .ToListAsync();
+    }
+
+    public async Task<Property?> GetById(int id)
+    {
+        return await _propertyRepo.GetById(id);
+    }
+
+    public async Task<bool> Update(int id, Property updated)
+    {
+        var property = await _propertyRepo.GetById(id);
+        if (property == null) return false;
+
+        property.Name = updated.Name;
+        property.Address = updated.Address;
+
+        await _propertyRepo.Update(property);
+        return true;
+    }
+
+    public async Task<bool> Delete(int id)
+    {
+        var property = await _propertyRepo.GetById(id);
+        if (property == null) return false;
+
+        await _propertyRepo.Delete(property);
+        return true;
+    }
+
+    public async Task<bool> AssignTenant(int propertyId, int tenantId)
+    {
+        var property = await _propertyRepo.GetById(propertyId);
+        if (property == null) return false;
+
+        // simple version: just assign tenantId
+        property.TenantId = tenantId;
+
+        await _propertyRepo.Update(property);
+        return true;
     }
 }

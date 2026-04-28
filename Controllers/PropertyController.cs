@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PropertyManagementAPI.Interfaces;
 using PropertyManagementAPI.Models;
-
+using PropertyManagementAPI.DTOs.Requests;
 
 namespace PropertyManagementAPI.Controllers;
 
@@ -10,33 +10,83 @@ namespace PropertyManagementAPI.Controllers;
 public class PropertyController : ControllerBase
 {
     private readonly IPropertyService _propertyService;
-    private readonly IPropertyRepository _propertyRepo;
 
-    public PropertyController(
-        IPropertyService propertyService,
-        IPropertyRepository propertyRepo)
+    public PropertyController(IPropertyService propertyService)
     {
         _propertyService = propertyService;
-        _propertyRepo = propertyRepo;
     }
 
+    // CREATE
     [HttpPost]
-    public IActionResult Create(Property property)
+    public async Task<IActionResult> Create(CreatePropertyRequest request)
     {
-        _propertyRepo.Add(property);
+        var property = new Property
+        {
+            Name = request.Name,
+            Address = request.Address,
+            OwnerId = request.OwnerId,
+            TenantId = request.TenantId
+        };
+
+        var created = await _propertyService.Add(property);
+        return Ok(created);
+    }
+
+    // GET ALL
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        var result = await _propertyService.GetAllProperties();
+        return Ok(result);
+    }
+
+    // GET BY ID
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var property = await _propertyService.GetById(id);
+        if (property == null) return NotFound();
+
         return Ok(property);
     }
 
-    [HttpPost("{id}/assign-tenant")]
-    public IActionResult AssignTenant(int id)
+    // UPDATE
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, UpdatePropertyRequest request)
     {
-        _propertyService.AssignTenant(id, 1);
+        var property = new Property
+        {
+            Name = request.Name,
+            Address = request.Address,
+            OwnerId = request.OwnerId,
+            TenantId = request.TenantId
+        };
+
+        var success = await _propertyService.Update(id, property);
+        if (!success) return NotFound();
+
         return Ok();
     }
 
-    [HttpGet]
-    public IActionResult GetAll()
+    // DELETE
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
     {
-        return Ok(_propertyService.GetAllProperties());
+        var success = await _propertyService.Delete(id);
+        if (!success) return NotFound();
+
+        return Ok();
+    }
+
+    // ASSIGN TENANT
+    [HttpPut("{id}/assign-tenant")]
+    public async Task<IActionResult> AssignTenant(int id, AssignTenantRequest request)
+    {
+        var success = await _propertyService.AssignTenant(id, request.TenantId);
+
+        if (!success)
+            return NotFound();
+
+        return Ok();
     }
 }

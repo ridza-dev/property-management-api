@@ -1,33 +1,50 @@
-using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using PropertyManagementAPI.Data;
 using PropertyManagementAPI.Interfaces;
 using PropertyManagementAPI.Models;
-
-
 
 namespace PropertyManagementAPI.Repositories;
 
 public class PropertyRepository : IPropertyRepository
 {
-    private readonly List<Property> _properties = new();
+    private readonly AppDbContext _context;
 
-    public PropertyRepository()
+    public PropertyRepository(AppDbContext context)
     {
-        _properties.Add(new Property("KL Street 1", 1) { Id = 1 });
+        _context = context;
     }
 
-    public Property GetById(int id)
+    public async Task<Property?> GetById(int id)
     {
-        return _properties.First(p => p.Id == id);
+        return await _context.Properties
+            .Include(p => p.Owner)
+            .Include(p => p.Tenant)
+            .FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    public List<Property> GetAll()
+    public async Task<List<Property>> GetAll()
     {
-        return _properties;
+        return await _context.Properties
+            .Include(p => p.Owner)
+            .Include(p => p.Tenant)
+            .ToListAsync();
     }
 
-    public void Add(Property property)
+    public async Task Add(Property property)
     {
-        property.Id = _properties.Count + 1;
-        _properties.Add(property);
+        await _context.Properties.AddAsync(property);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task Update(Property property)
+    {
+        _context.Properties.Update(property);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task Delete(Property property)
+    {
+        _context.Properties.Remove(property);
+        await _context.SaveChangesAsync();
     }
 }
