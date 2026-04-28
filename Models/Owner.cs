@@ -1,11 +1,11 @@
 namespace PropertyManagementAPI.Models;
+using System.Text.Json.Serialization;
 
-public class Owner : BaseEntity
+public class Owner : BaseModel
 {
-    public string Name { get; private set; }
+    public string Name { get; set; }
 
-    public Owner(string name)
-    {
-        Name = name;
-    }
+    // One owner  many properties
+    [JsonIgnore]
+    public List<Property> Properties { get; set; } = new();
 }

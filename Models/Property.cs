@@ -1,19 +1,17 @@
+
 namespace PropertyManagementAPI.Models;
+using System.Text.Json.Serialization;
 
-public class Property : BaseEntity
+public class Property : BaseModel
 {
-    public string Address { get; private set; }
-    public int OwnerId { get; private set; }
-    public Tenant? Tenant { get; private set; }
+    public string Name { get; set; }
+    public string Address { get; set; }
 
-    public Property(string address, int ownerId)
-    {
-        Address = address;
-        OwnerId = ownerId;
-    }
+    public int OwnerId { get; set; }
+    public Owner Owner { get; set; }
 
-    public void AssignTenant(Tenant tenant)
-    {
-        Tenant = tenant;
-    }
+    public int? TenantId { get; set; }
+
+    [JsonIgnore]
+    public Tenant? Tenant { get; set; }
 }

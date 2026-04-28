@@ -1,11 +1,12 @@
 namespace PropertyManagementAPI.Models;
+using System.Text.Json.Serialization;
 
-public class Tenant : BaseEntity
+
+public class Tenant : BaseModel
 {
-    public string Name { get; private set; }
+    public string Name { get; set; }
 
-    public Tenant(string name)
-    {
-        Name = name;
-    }
+    // Optional: reverse navigation (nice to have)
+    [JsonIgnore]
+    public List<Property> Properties { get; set; } = new();
 }
