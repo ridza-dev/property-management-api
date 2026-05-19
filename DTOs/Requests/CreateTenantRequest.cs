@@ -1,6 +1,10 @@
+
+using System.ComponentModel.DataAnnotations;
 namespace PropertyManagementAPI.DTOs.Requests;
 
 public class CreateTenantRequest
 {
-    public string Name { get; set; }
+    [Required]
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
 }

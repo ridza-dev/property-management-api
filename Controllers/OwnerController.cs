@@ -23,6 +23,9 @@ public class OwnerController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(CreateOwnerRequest request)
     {
+        
+
+        
         // DTO to Model
         var owner = new Owner
         {

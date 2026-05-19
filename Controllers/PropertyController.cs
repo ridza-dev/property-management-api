@@ -20,16 +20,27 @@ public class PropertyController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(CreatePropertyRequest request)
     {
-        var property = new Property
+        try
         {
-            Name = request.Name,
-            Address = request.Address,
-            OwnerId = request.OwnerId,
-            TenantId = request.TenantId
-        };
+            var property = new Property
+            {
+                Name = request.Name,
+                Address = request.Address,
+                OwnerId = request.OwnerId,
+                TenantId = request.TenantId
+            };
 
-        var created = await _propertyService.Add(property);
-        return Ok(created);
+            var created = await _propertyService.Add(property);
+
+            return Ok(created);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 
     // GET ALL
@@ -37,6 +48,7 @@ public class PropertyController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var result = await _propertyService.GetAllProperties();
+
         return Ok(result);
     }
 
@@ -45,7 +57,14 @@ public class PropertyController : ControllerBase
     public async Task<IActionResult> GetById(int id)
     {
         var property = await _propertyService.GetById(id);
-        if (property == null) return NotFound();
+
+        if (property == null)
+        {
+            return NotFound(new
+            {
+                message = "Property not found"
+            });
+        }
 
         return Ok(property);
     }
@@ -54,18 +73,38 @@ public class PropertyController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdatePropertyRequest request)
     {
-        var property = new Property
+        try
         {
-            Name = request.Name,
-            Address = request.Address,
-            OwnerId = request.OwnerId,
-            TenantId = request.TenantId
-        };
+            var property = new Property
+            {
+                Name = request.Name,
+                Address = request.Address,
+                OwnerId = request.OwnerId,
+                TenantId = request.TenantId
+            };
 
-        var success = await _propertyService.Update(id, property);
-        if (!success) return NotFound();
+            var success = await _propertyService.Update(id, property);
 
-        return Ok();
+            if (!success)
+            {
+                return NotFound(new
+                {
+                    message = "Property not found"
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Property updated successfully"
+            });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 
     // DELETE
@@ -73,20 +112,48 @@ public class PropertyController : ControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var success = await _propertyService.Delete(id);
-        if (!success) return NotFound();
 
-        return Ok();
+        if (!success)
+        {
+            return NotFound(new
+            {
+                message = "Property not found"
+            });
+        }
+
+        return Ok(new
+        {
+            message = "Property deleted successfully"
+        });
     }
 
     // ASSIGN TENANT
     [HttpPut("{id}/assign-tenant")]
     public async Task<IActionResult> AssignTenant(int id, AssignTenantRequest request)
     {
-        var success = await _propertyService.AssignTenant(id, request.TenantId);
+        try
+        {
+            var success = await _propertyService.AssignTenant(id, request.TenantId);
 
-        if (!success)
-            return NotFound();
+            if (!success)
+            {
+                return NotFound(new
+                {
+                    message = "Property not found"
+                });
+            }
 
-        return Ok();
+            return Ok(new
+            {
+                message = "Tenant assigned successfully"
+            });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

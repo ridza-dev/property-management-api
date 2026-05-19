@@ -19,6 +19,25 @@ public class PropertyService : IPropertyService
 
     public async Task<Property> Add(Property property)
     {
+
+        var ownerExists = await _context.Owners.AnyAsync(o => o.Id == property.OwnerId);
+
+        if (!ownerExists)
+        {
+            throw new Exception("Owner does not exist");
+        }
+
+        if (property.TenantId.HasValue)
+        {
+            var tenantExists = await _context.Tenants.AnyAsync(t => t.Id == property.TenantId.Value);
+         
+            if (!tenantExists)
+            {
+                throw new Exception("Tenant does not exist");
+            }
+        }
+
+
         await _propertyRepo.Add(property);
         return property;
     }
